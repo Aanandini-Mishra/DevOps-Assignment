@@ -1,125 +1,333 @@
-# DevOps Assignment
+# DevOps Assignment – Full Stack Deployment using Terraform & Docker
 
-This project consists of a FastAPI backend and a Next.js frontend that communicates with the backend.
+## 📌 Project Overview
 
-## Project Structure
+This project demonstrates a complete DevOps workflow for deploying a full-stack application consisting of:
+
+- FastAPI backend
+- Next.js frontend
+- Terraform infrastructure provisioning
+- Docker containerization
+- Docker Compose orchestration
+- AWS EC2 cloud deployment
+
+The objective of this project was to provision infrastructure using Infrastructure as Code (IaC), deploy the application to AWS, containerize it, and ensure reproducible deployment.
+
+---
+
+# 🛠️ Tech Stack & Why It Was Used
+
+| Tool | Purpose | Why Used |
+|------|----------|----------|
+| Terraform | Infrastructure as Code | Automates AWS resource provisioning |
+| AWS EC2 | Cloud Compute | Hosts the application in the cloud |
+| FastAPI | Backend Framework | Lightweight and high-performance API |
+| Next.js | Frontend Framework | React-based production-ready frontend |
+| Docker | Containerization | Ensures environment consistency |
+| Docker Compose | Multi-container orchestration | Manages frontend & backend together |
+| Git & GitHub | Version Control | Tracks changes and collaboration |
+
+---
+
+# 📂 Project Structure
 
 ```
 .
-├── backend/               # FastAPI backend
+├── backend/
 │   ├── app/
-│   │   └── main.py       # Main FastAPI application
-│   └── requirements.txt    # Python dependencies
-└── frontend/              # Next.js frontend
-    ├── pages/
-    │   └── index.js     # Main page
-    ├── public/            # Static files
-    └── package.json       # Node.js dependencies
+│   │   └── main.py
+│   ├── requirements.txt
+│   └── Dockerfile
+│
+├── frontend/
+│   ├── pages/
+│   ├── package.json
+│   └── Dockerfile
+│
+├── DevOps-Assignment-Terraform/
+│   ├── modules/
+│   ├── environments/
+│
+├── docker-compose.yml
+├── README.md
+└── .gitignore
 ```
 
-## Prerequisites
+---
 
-- Python 3.8+
-- Node.js 16+
-- npm or yarn
+# 🚀 Infrastructure Provisioning using Terraform
 
-## Backend Setup
+Terraform was used to provision AWS infrastructure using a modular structure.
 
-1. Navigate to the backend directory:
-   ```bash
-   cd backend
-   ```
+## Terraform Structure
 
-2. Create a virtual environment (recommended):
-   ```bash
-   python -m venv venv
-   source venv/bin/activate  # On Windows: .\venv\Scripts\activate
-   ```
-
-3. Install dependencies:
-   ```bash
-   pip install -r requirements.txt
-   ```
-
-4. Run the FastAPI server:
-   ```bash
-   uvicorn app.main:app --reload --port 8000
-   ```
-
-   The backend will be available at `http://localhost:8000`
-
-## Frontend Setup
-
-1. Navigate to the frontend directory:
-   ```bash
-   cd frontend
-   ```
-
-2. Install dependencies:
-   ```bash
-   npm install
-   # or
-   yarn
-   ```
-
-3. Configure the backend URL (if different from default):
-   - Open `.env.local`
-   - Update `NEXT_PUBLIC_API_URL` with your backend URL
-   - Example: `NEXT_PUBLIC_API_URL=https://your-backend-url.com`
-
-4. Run the development server:
-   ```bash
-   npm run dev
-   # or
-   yarn dev
-   ```
-
-   The frontend will be available at `http://localhost:3000`
-
-## Changing the Backend URL
-
-To change the backend URL that the frontend connects to:
-
-1. Open the `.env.local` file in the frontend directory
-2. Update the `NEXT_PUBLIC_API_URL` variable with your new backend URL
-3. Save the file
-4. Restart the Next.js development server for changes to take effect
-
-Example:
 ```
-NEXT_PUBLIC_API_URL=https://your-new-backend-url.com
+DevOps-Assignment-Terraform/
+├── modules/
+├── environments/
+│   └── dev/
 ```
 
-## For deployment:
-   ```bash
-   npm run build
-   # or
-   yarn build
-   ```
+## Commands Used
 
-   AND
+Initialize Terraform:
 
-   ```bash
-   npm run start
-   # or
-   yarn start
-   ```
+```bash
+terraform init
+```
 
-   The frontend will be available at `http://localhost:3000`
+Preview changes:
 
-## Testing the Integration
+```bash
+terraform plan
+```
 
-1. Ensure both backend and frontend servers are running
-2. Open the frontend in your browser (default: http://localhost:3000)
-3. If everything is working correctly, you should see:
-   - A status message indicating the backend is connected
-   - The message from the backend: "You've successfully integrated the backend!"
-   - The current backend URL being used
+Apply infrastructure:
+
+```bash
+terraform apply
+```
+
+Destroy infrastructure:
+
+```bash
+terraform destroy
+```
+
+## Resources Provisioned
+
+- VPC
+- Security Groups
+- EC2 Instance (t3.micro)
+- Public IP
+
+### Why Terraform?
+
+- Infrastructure as Code
+- Reproducibility
+- Version-controlled infrastructure
+- Automated provisioning
+
+---
+
+# ☁️ AWS EC2 Configuration
+
+After provisioning EC2:
+
+1. Connected via SSH
+2. Updated packages:
+
+```bash
+sudo apt update
+```
+
+3. Installed Docker:
+
+```bash
+sudo apt install docker.io -y
+```
+
+4. Started Docker service:
+
+```bash
+sudo systemctl start docker
+sudo systemctl enable docker
+```
+
+Security group rules were configured to allow:
+
+- Port 22 (SSH)
+- Port 8000 (Backend)
+- Port 3000 (Frontend)
+
+---
+
+# 🧩 Backend Setup (FastAPI)
+
+## Local Development
+
+```bash
+cd backend
+python -m venv venv
+source venv/bin/activate
+pip install -r requirements.txt
+uvicorn app.main:app --reload --port 8000
+```
+
+API runs at:
+
+```
+http://localhost:8000
+```
 
 ## API Endpoints
 
-- `GET /api/health`: Health check endpoint
-  - Returns: `{"status": "healthy", "message": "Backend is running successfully"}`
+- `GET /api/health`
+- `GET /api/message`
 
-- `GET /api/message`: Get the integration message
-  - Returns: `{"message": "You've successfully integrated the backend!"}`
+---
+
+# 🎨 Frontend Setup (Next.js)
+
+## Local Development
+
+```bash
+cd frontend
+npm install
+npm run dev
+```
+
+Frontend runs at:
+
+```
+http://localhost:3000
+```
+
+Environment variable example:
+
+```
+NEXT_PUBLIC_API_URL=http://<backend-ip>:8000
+```
+
+---
+
+# 🐳 Dockerization
+
+Docker was used to containerize both services to eliminate environment inconsistencies and ensure portability.
+
+---
+
+## Backend Dockerfile
+
+```dockerfile
+FROM python:3.12-slim
+WORKDIR /app
+COPY requirements.txt .
+RUN pip install --no-cache-dir -r requirements.txt
+COPY . .
+EXPOSE 8000
+CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000"]
+```
+
+### Why This Configuration?
+
+- Slim base image reduces size
+- WORKDIR organizes container
+- Port 8000 exposed for API
+- Uvicorn runs production-ready server
+
+---
+
+## Frontend Dockerfile
+
+```dockerfile
+FROM node:18
+WORKDIR /app
+COPY package*.json ./
+RUN npm install
+COPY . .
+EXPOSE 3000
+CMD ["npm", "run", "dev", "--", "-H", "0.0.0.0", "-p", "3000"]
+```
+
+### Why?
+
+- Node 18 for compatibility
+- Exposed port 3000 for frontend
+- Runs development server inside container
+
+---
+
+# 🧠 Docker Compose Orchestration
+
+`docker-compose.yml`:
+
+```yaml
+version: '3.8'
+
+services:
+  backend:
+    build: ./backend
+    ports:
+      - "8000:8000"
+
+  frontend:
+    build: ./frontend
+    ports:
+      - "3000:3000"
+    depends_on:
+      - backend
+```
+
+## Run Entire Application
+
+```bash
+docker-compose up --build
+```
+
+### Why Docker Compose?
+
+- Manages multiple containers
+- Handles service dependencies
+- Simplifies deployment to one command
+
+---
+
+# 🌐 Deployment Architecture
+
+```
+User
+  ↓
+Public EC2 IP
+  ↓
+Docker Compose
+  ├── Frontend (Port 3000)
+  └── Backend (Port 8000)
+```
+
+Frontend communicates with backend using the public EC2 IP.
+
+---
+
+# 🧪 Testing Integration
+
+1. Start containers
+2. Open:
+
+```
+http://<EC2-PUBLIC-IP>:3000
+```
+
+3. Verify:
+   - Backend connection status
+   - API response displayed
+   - Integration working successfully
+
+---
+
+# 🎯 DevOps Concepts Demonstrated
+
+- Infrastructure as Code (Terraform)
+- Modular Terraform architecture
+- Cloud deployment on AWS
+- Secure networking with Security Groups
+- Backend & frontend separation
+- Containerization using Docker
+- Multi-container orchestration
+- Version-controlled infrastructure
+- Reproducible deployments
+
+---
+
+# 📌 Conclusion
+
+This project demonstrates a complete DevOps workflow:
+
+- Provision infrastructure
+- Deploy application
+- Containerize services
+- Orchestrate containers
+- Host on cloud
+- Maintain reproducibility
+
+The system is scalable, reproducible, and aligned with production deployment practices.
